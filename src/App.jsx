@@ -3,8 +3,9 @@ import axios from "axios";
 
 function App() {
 
-	const [actresses, setActresses] = useState([]);
-	const [actors, setActors] = useState([]);
+	const [actresses, setActresses] = useState([]); // <-- attrici
+	const [actors, setActors] = useState([]); // <-- attori
+	const [fullList, setFullList] = useState([]); // <-- presentazione (attori + attrici)
 
 	function mounted() {
 		const apiUrl = "https://lanciweb.github.io/demo/api/";
@@ -30,47 +31,64 @@ function App() {
 		});
 	}
 
+	function mergeResults() {
+		const arrayUniti = [...actors, ...actresses];
+		setFullList(arrayUniti);
+	}
+
+	function getPremi(premi) {
+
+		if (typeof premi == "string") {
+			return premi;
+		} else if (Array.isArray(premi)) {
+			return premi.join(", ");
+		} else {
+			return "Errore"
+		}
+
+	}
+
+	function getMovies(oggetto) {
+
+		let doveCercare = null;
+
+		if (oggetto.most_famous_movies) {
+			doveCercare = "most_famous_movies";
+
+		} else if (oggetto.known_for) {
+			doveCercare = "known_for";
+		}
+
+		if (doveCercare) {
+			return <ul>{oggetto[doveCercare].map((film, i) => <li key={i}>{film}</li>)}</ul>
+		} else {
+			return <p>Errore</p>
+		}
+
+	}
+
 	useEffect(mounted, []);
+
+	useEffect(mergeResults, [actresses, actors]);
 
 	return (
 		<div>
 			<h1>Hello React World</h1>
 
-			<h2>Attrici</h2>
+			<h2>Attrici / Attori</h2>
 			<div className="flex-container flex-wrap gap-1">
-				{actresses.map(attrice =>
-					<div className="card" key={attrice.id}>
+				{fullList.map((attrice, i) =>
+					<div className="card" key={i}>
 						<img src={attrice.image} className="image" />
-						<h3>{attrice.name}</h3>
+						<h3>{i + 1}. {attrice.name}</h3>
 						<p>{attrice.birth_year} - {attrice.nationality}</p>
 						<p>{attrice.biography}</p>
-						<p>Premi: {attrice.awards}</p>
-						<div>Nota per:
-							<ul>
-								{attrice.most_famous_movies.map(film => <li>{film}</li>)}
-							</ul>
-						</div>
+						<p>Premi: {getPremi(attrice.awards)}</p>
+						<div>Film famosi: {getMovies(attrice)}</div>
 					</div>
 				)}
 			</div>
 
-			<h2>Attori</h2>
-			<div className="flex-container flex-wrap gap-1">
-				{actors.map(attore =>
-					<div className="card" key={attore.id}>
-						<img src={attore.image} className="image" />
-						<h3>{attore.name}</h3>
-						<p>{attore.birth_year} - {attore.nationality}</p>
-						<p>{attore.biography}</p>
-						<p>Premi: {attore.awards.join(", ")}</p>
-						<div>Nota per:
-							<ul>
-								{attore.known_for.map(film => <li>{film}</li>)}
-							</ul>
-						</div>
-					</div>
-				)}
-			</div>
 		</div>
 	)
 }
